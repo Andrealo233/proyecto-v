@@ -15,7 +15,13 @@
   <header class="topbar-veredal py-2 px-4">
     <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="d-flex align-items-center gap-3">
-        <img src="{{ url_for('static', filename='img/logo.ico') }}" alt="Logo VeredalApp" class="logo-grande">
+        {% if session.get('rol') == 'administrador' %}
+          <button type="button" class="logo-menu-trigger" data-menu-toggle aria-controls="menu-radial-overlay" aria-expanded="false" aria-label="Abrir menú de navegación">
+            <img src="{{ url_for('static', filename='img/logo.ico') }}" alt="Logo VeredalApp" class="logo-grande">
+          </button>
+        {% else %}
+          <img src="{{ url_for('static', filename='img/logo.ico') }}" alt="Logo VeredalApp" class="logo-grande">
+        {% endif %}
         <div>
           <h4 class="mb-0 fw-bold" style="color: #135E42;">VeredalApp</h4>
           <small style="color: #1F7A58;">Gestión del agua veredal y organizaciones comunitarias · Antioquia</small>
@@ -24,28 +30,61 @@
 
       <div class="d-flex align-items-center gap-2">
         <span class="badge badge-user px-3 py-2 rounded-pill" style="background: rgba(255, 255, 255, 0.65); color: #135E42; border: 1px solid rgba(19, 94, 66, 0.15);">
-          👤 {{ session.get('usuario') }} · Administrador
+          👤 {{ session.get('usuario') }} · {{ 'Administrador' if session.get('rol') == 'administrador' else 'Usuario' }}
         </span>
+        {% if session.get('rol') == 'usuario' %}
+          <a href="{{ url_for('portal_usuario') }}" class="btn btn-outline-success btn-sm rounded-pill">Mi espacio</a>
+          <a href="{{ url_for('mis_facturas') }}" class="btn btn-outline-success btn-sm rounded-pill">Mis facturas</a>
+          <a href="{{ url_for('mis_pqrs') }}" class="btn btn-outline-success btn-sm rounded-pill">Mis PQR</a>
+          <a href="{{ url_for('avisos_usuario') }}" class="btn btn-outline-success btn-sm rounded-pill">Avisos</a>
+        {% endif %}
         <a href="{{ url_for('inicio') }}" class="btn btn-outline-success btn-sm rounded-pill">Inicio</a>
         <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm rounded-pill">Cerrar sesión</a>
       </div>
     </div>
   </header>
 
-  <nav class="nav-veredal px-4 py-2 sticky-top shadow-sm">
-    <div class="container-fluid">
-      {% if session.get('rol') == 'administrador' %}
-        <ul class="nav flex-wrap gap-2">
-          <li class="nav-item"><a class="nav-link {% if request.path == '/dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">📊 Indicadores</a></li>
-          <li class="nav-item"><a class="nav-link {% if request.path in ['/productos', '/asociados', '/nuevo-asociado'] %}active{% endif %}" href="{{ url_for('productos') }}">👥 Asociados / Productos</a></li>
-          <li class="nav-item"><a class="nav-link {% if request.path == '/agua' %}active{% endif %}" href="{{ url_for('agua') }}">💧 Gestión del Agua</a></li>
-          <li class="nav-item"><a class="nav-link {% if request.path == '/facturacion' %}active{% endif %}" href="{{ url_for('facturacion') }}">🧾 Facturación y Pagos</a></li>
-          <li class="nav-item"><a class="nav-link {% if request.path == '/pqrs' %}active{% endif %}" href="{{ url_for('pqrs') }}">💬 PQRS</a></li>
-          <li class="nav-item"><a class="nav-link {% if request.path == '/admin/publicaciones' %}active{% endif %}" href="{{ url_for('administrar_publicaciones') }}">📢 Publicaciones</a></li>
-        </ul>
-      {% endif %}
+  {% if session.get('rol') == 'administrador' %}
+    <div class="radial-menu-overlay" id="menu-radial-overlay" data-menu-overlay role="dialog" aria-modal="true" aria-label="Menú de navegación" hidden>
+      <nav class="radial-menu-wheel" aria-label="Navegación principal">
+        <svg class="radial-menu-sectors" viewBox="0 0 440 440" role="group" aria-label="Secciones de VeredalApp">
+          <a class="radial-menu-link {% if request.path == '/dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}" aria-label="Indicadores">
+            <path class="radial-menu-sector sector-mint" d="M 220 142 L 220 15 A 205 205 0 0 1 397.5 117.5 L 287.5 181 A 78 78 0 0 0 220 142 Z"/>
+            <text class="radial-menu-icon" x="292.5" y="82">📊</text>
+            <text class="radial-menu-label" x="292.5" y="106">Indicadores</text>
+          </a>
+          <a class="radial-menu-link {% if request.path in ['/productos', '/asociados', '/nuevo-asociado'] %}active{% endif %}" href="{{ url_for('productos') }}" aria-label="Asociados">
+            <path class="radial-menu-sector sector-forest" d="M 287.5 181 L 397.5 117.5 A 205 205 0 0 1 397.5 322.5 L 287.5 259 A 78 78 0 0 0 287.5 181 Z"/>
+            <text class="radial-menu-icon" x="365" y="207">👥</text>
+            <text class="radial-menu-label" x="365" y="231">Asociados</text>
+          </a>
+          <a class="radial-menu-link {% if request.path == '/agua' %}active{% endif %}" href="{{ url_for('agua') }}" aria-label="Gestión del agua">
+            <path class="radial-menu-sector sector-mint" d="M 287.5 259 L 397.5 322.5 A 205 205 0 0 1 220 425 L 220 298 A 78 78 0 0 0 287.5 259 Z"/>
+            <text class="radial-menu-icon" x="292.5" y="334">💧</text>
+            <text class="radial-menu-label" x="292.5" y="358">Agua</text>
+          </a>
+          <a class="radial-menu-link {% if request.path == '/facturacion' %}active{% endif %}" href="{{ url_for('facturacion') }}" aria-label="Facturación y pagos">
+            <path class="radial-menu-sector sector-forest" d="M 220 298 L 220 425 A 205 205 0 0 1 42.5 322.5 L 152.5 259 A 78 78 0 0 0 220 298 Z"/>
+            <text class="radial-menu-icon" x="147.5" y="334">🧾</text>
+            <text class="radial-menu-label" x="147.5" y="358">Facturación</text>
+          </a>
+          <a class="radial-menu-link {% if request.path == '/pqrs' %}active{% endif %}" href="{{ url_for('pqrs') }}" aria-label="PQRS">
+            <path class="radial-menu-sector sector-mint" d="M 152.5 259 L 42.5 322.5 A 205 205 0 0 1 42.5 117.5 L 152.5 181 A 78 78 0 0 0 152.5 259 Z"/>
+            <text class="radial-menu-icon" x="75" y="207">💬</text>
+            <text class="radial-menu-label" x="75" y="231">PQRS</text>
+          </a>
+          <a class="radial-menu-link {% if request.path == '/admin/publicaciones' %}active{% endif %}" href="{{ url_for('administrar_publicaciones') }}" aria-label="Publicaciones">
+            <path class="radial-menu-sector sector-forest" d="M 152.5 181 L 42.5 117.5 A 205 205 0 0 1 220 15 L 220 142 A 78 78 0 0 0 152.5 181 Z"/>
+            <text class="radial-menu-icon" x="147.5" y="82">📢</text>
+            <text class="radial-menu-label" x="147.5" y="106">Avisos</text>
+          </a>
+        </svg>
+        <button type="button" class="radial-menu-center" data-menu-close aria-label="Cerrar menú de navegación">
+          <img src="{{ url_for('static', filename='img/logo.ico') }}" alt="" class="radial-menu-logo">
+        </button>
+      </nav>
     </div>
-  </nav>
+  {% endif %}
 
   <main class="cartilla-main">
     <section class="cartilla-book" data-cartilla>
@@ -58,6 +97,53 @@
   <script src="{{ url_for('static', filename='js/bootstrap.bundle.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/chart.umd.min.js') }}"></script>
   <script src="{{ url_for('static', filename='js/sweetalert2.all.min.js') }}"></script>
+  <script>
+    const menuToggle = document.querySelector('[data-menu-toggle]');
+    const radialMenu = document.querySelector('[data-menu-overlay]');
+    const menuClose = document.querySelector('[data-menu-close]');
+
+    if (menuToggle && radialMenu && menuClose) {
+      function setRadialMenuOpen(isOpen, returnFocus = false) {
+        radialMenu.hidden = !isOpen;
+        menuToggle.setAttribute('aria-expanded', String(isOpen));
+        menuToggle.setAttribute('aria-label', isOpen ? 'Menú abierto' : 'Abrir menú de navegación');
+        menuToggle.disabled = isOpen;
+        menuToggle.style.visibility = isOpen ? 'hidden' : '';
+        document.body.classList.toggle('radial-menu-open', isOpen);
+
+        if (isOpen) {
+          menuClose.focus();
+        } else if (returnFocus) {
+          menuToggle.focus();
+        }
+      }
+
+      menuToggle.addEventListener('click', () => {
+        setRadialMenuOpen(radialMenu.hidden);
+      });
+      menuClose.addEventListener('click', () => setRadialMenuOpen(false, true));
+      radialMenu.addEventListener('click', (event) => {
+        if (event.target === radialMenu) setRadialMenuOpen(false, true);
+      });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !radialMenu.hidden) {
+          setRadialMenuOpen(false, true);
+        } else if (event.key === 'Tab' && !radialMenu.hidden) {
+          const menuItems = radialMenu.querySelectorAll('a[href], button:not([disabled])');
+          const firstItem = menuItems[0];
+          const lastItem = menuItems[menuItems.length - 1];
+
+          if (event.shiftKey && document.activeElement === firstItem) {
+            event.preventDefault();
+            lastItem.focus();
+          } else if (!event.shiftKey && document.activeElement === lastItem) {
+            event.preventDefault();
+            firstItem.focus();
+          }
+        }
+      });
+    }
+  </script>
   {% block scripts %}{% endblock %}
   <script src="{{ url_for('static', filename='js/cartilla.js') }}"></script>
 </body>

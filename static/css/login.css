@@ -1,9 +1,4 @@
 body {
-    background-image: url('../img/fondo 1.PNG');
-    background-size: cover;
-    background-position: center center;
-    background-repeat: no-repeat;
-    background-attachment: fixed;
     background-color: #D5F2E6;
     min-height: 100vh;
     margin: 0;

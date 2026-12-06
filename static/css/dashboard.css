@@ -58,19 +58,6 @@
     --wave-opacity: 0.22;
 }
 
-/* ===== BASE ===== */
-body > main {
-    position: relative;
-    isolation: isolate;
-    background-image: url("../img/fondo 1.PNG");
-    background-size: cover;
-    background-position: center;
-    background-attachment: fixed;
-    min-height: 100vh;
-}
-
-
-
 body {
     background: transparent;
     font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -82,7 +69,8 @@ body {
 .topbar-veredal {
     background: var(--header-gradient);
     position: relative;
-    overflow: hidden;
+    overflow: visible;
+    z-index: 1100;
     border-bottom: none;
     box-shadow: 0 4px 24px rgba(34, 154, 103, 0.15);
 }
@@ -121,54 +109,6 @@ body {
     color: var(--badge-user-text) !important;
     border: 1px solid rgba(19, 94, 66, 0.15) !important;
     box-shadow: 0 2px 8px rgba(19, 94, 66, 0.08) !important;
-}
-
-/* ===== NAVIGATION ===== */
-.nav-veredal {
-    background: var(--nav-gradient);
-    backdrop-filter: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    box-shadow: 0 4px 24px rgba(34, 154, 103, 0.15);
-    position: sticky;
-    top: 0;
-    z-index: 100;
-}
-
-.nav-veredal .nav-link {
-    color: #FFFFFF !important;
-    border-radius: 10px;
-    padding: 10px 18px;
-    font-weight: 500;
-    transition: all 0.25s ease;
-    background: transparent;
-    border: 1px solid transparent;
-    position: relative;
-    overflow: hidden;
-}
-
-.nav-veredal .nav-link::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: rgba(255, 255, 255, 0.15);
-    opacity: 0;
-    transition: opacity 0.3s ease;
-    z-index: -1;
-}
-
-.nav-veredal .nav-link:hover,
-.nav-veredal .nav-link.active {
-    color: #FFFFFF !important;
-    font-weight: 600;
-    transform: translateY(-1px);
-    box-shadow: 0 4px 16px rgba(34, 154, 103, 0.3);
-    background: rgba(255, 255, 255, 0.24);
-    border-color: rgba(255, 255, 255, 0.3);
-}
-
-.nav-veredal .nav-link:hover::before,
-.nav-veredal .nav-link.active::before {
-    opacity: 1;
 }
 
 /* ===== CARDS & CONTAINERS ===== */
@@ -875,7 +815,6 @@ h4, h5, h6 {
     .section-card { padding: 16px; }
     .chart-card { padding: 16px; min-height: auto; }
     .btn-verde { padding: 10px 20px; }
-    .nav-veredal .nav-link { padding: 8px 12px; font-size: 0.9rem; }
     .kpi-content { padding: 1rem; }
     .kpi-value { font-size: 1.5rem; }
     .chart-wrapper { min-height: 220px; max-height: 220px; }

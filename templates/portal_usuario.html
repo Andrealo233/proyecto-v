@@ -1,0 +1,62 @@
+{% extends "principal.html" %}
+{% block title %}Mi espacio{% endblock %}
+{% block content %}
+<div class="modulo-card">
+  <header class="mb-4">
+    <h1 class="h4 fw-bold text-success mb-1">Mi espacio de usuario</h1>
+    <p class="text-muted mb-0">Consulta tu cuenta y la información comunitaria del acueducto.</p>
+  </header>
+
+  <div class="row g-3">
+    <div class="col-sm-6 col-xl-4">
+      <a class="section-card h-100 p-4 d-block text-decoration-none" href="{{ url_for('mis_facturas') }}">
+        <span class="fs-2" aria-hidden="true">🧾</span>
+        <h2 class="h6 fw-bold text-success mt-2">Mis facturas</h2>
+        <p class="text-muted mb-0">Consulta únicamente las facturas asociadas a tu documento.</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a class="section-card h-100 p-4 d-block text-decoration-none" href="{{ url_for('agua') }}">
+        <span class="fs-2" aria-hidden="true">💧</span>
+        <h2 class="h6 fw-bold text-success mt-2">Estado del agua</h2>
+        <p class="text-muted mb-0">Revisa los datos disponibles del servicio y los tanques.</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a class="section-card h-100 p-4 d-block text-decoration-none" href="{{ url_for('avisos_usuario') }}">
+        <span class="fs-2" aria-hidden="true">📢</span>
+        <h2 class="h6 fw-bold text-success mt-2">Avisos</h2>
+        <p class="text-muted mb-0">Lee los comunicados publicados por la Junta.</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a class="section-card h-100 p-4 d-block text-decoration-none" href="{{ url_for('mis_pqrs') }}">
+        <span class="fs-2" aria-hidden="true">💬</span>
+        <h2 class="h6 fw-bold text-success mt-2">Mis PQR</h2>
+        <p class="text-muted mb-0">Consulta solo las solicitudes que radicaste desde tu cuenta.</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a class="section-card h-100 p-4 d-block text-decoration-none" href="{{ url_for('indicadores_usuario') }}">
+        <span class="fs-2" aria-hidden="true">📊</span>
+        <h2 class="h6 fw-bold text-success mt-2">Indicadores gráficos</h2>
+        <p class="text-muted mb-0">Visualiza gráficamente los niveles de los tanques.</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a class="section-card h-100 p-4 d-block text-decoration-none" href="{{ url_for('mi_cuenta') }}">
+        <span class="fs-2" aria-hidden="true">👤</span>
+        <h2 class="h6 fw-bold text-success mt-2">Mi cuenta</h2>
+        <p class="text-muted mb-0">Consulta viviendas y el total calculado de tu servicio.</p>
+      </a>
+    </div>
+    <div class="col-sm-6 col-xl-4">
+      <a class="section-card h-100 p-4 d-block text-decoration-none" href="{{ url_for('radicar_pqr') }}">
+        <span class="fs-2" aria-hidden="true">💬</span>
+        <h2 class="h6 fw-bold text-success mt-2">Radicar PQR</h2>
+        <p class="text-muted mb-0">Envía una petición, queja, reclamo o solicitud.</p>
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

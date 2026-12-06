@@ -67,7 +67,9 @@ CREATE TABLE pqrs (
     sector VARCHAR(80),
     prioridad VARCHAR(20) DEFAULT 'Media',
     estado VARCHAR(30) DEFAULT 'En proceso',
-    fecha DATE
+    fecha DATE,
+    usuario_documento VARCHAR(30),
+    INDEX idx_pqrs_usuario_documento (usuario_documento)
 );
 
 CREATE TABLE publicaciones (

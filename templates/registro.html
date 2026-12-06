@@ -15,7 +15,7 @@
       <header class="text-center mb-4">
         <img src="{{ url_for('static', filename='img/logo.ico') }}" alt="Logo de VeredalApp" class="logo-login-grande mb-2">
         <h1 class="h4 fw-bold text-success mb-1">Registro de Usuario</h1>
-        <p class="text-muted mb-0">Crea una cuenta de asociado para ingresar y radicar PQR.</p>
+        <p class="text-muted mb-0">Solicita acceso a los servicios del usuario del acueducto.</p>
       </header>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
@@ -45,12 +45,12 @@
           <label for="confirmar_clave" class="form-label">Confirmar contraseña *</label>
           <input id="confirmar_clave" type="password" name="confirmar_clave" class="form-control" minlength="8" autocomplete="new-password" required>
         </div>
-        <button type="submit" class="btn btn-verde w-100">Crear cuenta de Usuario</button>
+        <button type="submit" class="btn btn-verde w-100">Enviar solicitud de registro</button>
       </form>
 
       <a class="btn btn-outline-success w-100 mt-3" href="{{ url_for('login') }}">Ya tengo cuenta: ingresar</a>
       <a class="btn btn-link w-100 mt-2" href="{{ url_for('inicio') }}">Volver al inicio</a>
-      <small class="text-muted d-block text-center mt-2">Todas las cuentas nuevas se registran como Usuario, nunca como Administrador.</small>
+      <small class="text-muted d-block text-center mt-2">Al registrarte podrás ingresar como usuario. Las cuentas nuevas nunca son administradoras.</small>
     </section>
   </main>
   <script src="{{ url_for('static', filename='js/cartilla.js') }}"></script>

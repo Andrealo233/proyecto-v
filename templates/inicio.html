@@ -172,7 +172,7 @@
       {% if session.get('rol') == 'administrador' %}
         <a class="btn btn-verde home-admin-access" href="{{ url_for('dashboard') }}">Panel de Administrador</a>
       {% elif session.get('rol') == 'usuario' %}
-        <a class="btn btn-verde home-user-access" href="{{ url_for('radicar_pqr') }}">Punto de Acceso</a>
+        <a class="btn btn-verde home-user-access" href="{{ url_for('portal_usuario') }}">Mi espacio</a>
       {% else %}
         <a class="btn btn-verde home-guest-access" href="{{ url_for('login') }}">
           <span class="home-access-long">Punto de Acceso</span>
@@ -252,6 +252,10 @@
         {% elif session.get('rol') == 'usuario' %}
           <p class="fw-bold text-success">Sesión de Usuario: {{ session.get('usuario') }}</p>
           <div class="d-flex flex-wrap justify-content-center gap-2">
+            <a class="btn btn-verde" href="{{ url_for('portal_usuario') }}">Mi espacio</a>
+            <a class="btn btn-outline-success" href="{{ url_for('mis_facturas') }}">Mis facturas</a>
+            <a class="btn btn-outline-success" href="{{ url_for('agua') }}">Estado del agua</a>
+            <a class="btn btn-outline-success" href="{{ url_for('indicadores_usuario') }}">Indicadores gráficos</a>
             <a class="btn btn-outline-success" href="{{ url_for('mi_cuenta') }}">Mi cuenta</a>
             <a class="btn btn-verde" href="{{ url_for('radicar_pqr') }}">Radicar PQR</a>
             <a class="btn btn-outline-secondary" href="{{ url_for('logout') }}">Cerrar sesión</a>

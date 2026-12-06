@@ -1,0 +1,42 @@
+{% extends "principal.html" %}
+{% block title %}Mis PQR{% endblock %}
+{% block content %}
+<div class="modulo-card">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h5 fw-bold mb-1 text-success">Mis PQR</h1>
+      <p class="text-muted mb-0">Aquí solo aparecen las solicitudes radicadas desde tu cuenta.</p>
+    </div>
+    <a class="btn btn-verde" href="{{ url_for('radicar_pqr') }}">Radicar una PQR</a>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  <div class="table-responsive">
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr><th>Código</th><th>Tipo</th><th>Asunto</th><th>Sector</th><th>Prioridad</th><th>Fecha</th><th>Estado</th></tr>
+      </thead>
+      <tbody>
+        {% for solicitud in solicitudes %}
+          <tr>
+            <td class="fw-bold">{{ solicitud.codigo }}</td>
+            <td>{{ solicitud.tipo }}</td>
+            <td>{{ solicitud.asunto }}</td>
+            <td>{{ solicitud.sector or '—' }}</td>
+            <td>{{ solicitud.prioridad }}</td>
+            <td>{{ solicitud.fecha or '—' }}</td>
+            <td>{{ solicitud.estado }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">Todavía no has radicado PQR desde esta cuenta.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

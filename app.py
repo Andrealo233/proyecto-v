@@ -510,7 +510,7 @@ def login():
         if session.get('rol') == 'administrador':
             return redirect(url_for('dashboard'))
         if session.get('rol') == 'usuario':
-            return redirect(url_for('radicar_pqr'))
+            return redirect(url_for('portal_usuario'))
         return render_template('acceso.html')
 
     usuario = request.form.get('usuario', '').strip()
@@ -543,8 +543,7 @@ def login():
             session['usuario'] = account['nombre']
             session['documento'] = account['documento']
             session['rol'] = 'usuario'
-            flash('Ingreso como usuario en modo demostración.', 'success')
-            return redirect(url_for('radicar_pqr'))
+            return redirect(url_for('portal_usuario'))
         flash('Usuario o contraseña incorrectos.', 'error')
         return redirect(url_for('login'))
 
@@ -561,7 +560,7 @@ def login():
         session['usuario'] = user['nombre']
         session['documento'] = user['documento']
         session['rol'] = 'usuario'
-        return redirect(url_for('radicar_pqr'))
+        return redirect(url_for('portal_usuario'))
     except Exception as e:
         print(f"Login failed: {e}")
         flash('No se pudo validar el acceso. Intenta de nuevo.', 'error')
@@ -607,8 +606,8 @@ def registro():
         session['usuario'] = nombre
         session['documento'] = documento
         session['rol'] = 'usuario'
-        flash('Cuenta creada en modo de demostración; no quedará guardada al reiniciar.', 'warning')
-        return redirect(url_for('radicar_pqr'))
+        flash('Cuenta creada. Ya puedes consultar tus servicios.', 'success')
+        return redirect(url_for('portal_usuario'))
 
     cursor = None
     try:
@@ -627,11 +626,11 @@ def registro():
         session['usuario'] = nombre
         session['documento'] = documento
         session['rol'] = 'usuario'
-        flash('Cuenta creada correctamente.', 'success')
-        return redirect(url_for('radicar_pqr'))
+        flash('Cuenta creada. Ya puedes consultar tus servicios.', 'success')
+        return redirect(url_for('portal_usuario'))
     except Exception as e:
         print(f"Registro de usuario: {e}")
-        flash('No se pudo completar el registro. Verifica la migración de contraseñas y vuelve a intentar.', 'error')
+        flash('No se pudo completar el registro. Aplica migracion_publicaciones.sql para ampliar el campo de contraseña y vuelve a intentar.', 'error')
         return redirect(url_for('registro'))
     finally:
         close_db(db, cursor)
@@ -846,6 +845,7 @@ def radicar_pqr():
             'tipo': tipo,
             'asunto': asunto,
             'sector': sector,
+            'usuario_documento': session.get('documento'),
             'descripcion': asunto,
             'prioridad': prioridad,
             'fecha': datetime.now().strftime('%Y-%m-%d'),
@@ -861,15 +861,16 @@ def radicar_pqr():
         cursor.execute("SELECT COUNT(*) AS total FROM pqrs")
         codigo = f"P-{cursor.fetchone()['total'] + 1:03d}"
         cursor.execute(
-            """INSERT INTO pqrs (codigo, tipo, asunto, sector, prioridad, estado, fecha)
-               VALUES (%s, %s, %s, %s, %s, 'Pendiente', CURDATE())""",
-            (codigo, tipo, asunto, sector, prioridad)
+            """INSERT INTO pqrs
+               (codigo, tipo, asunto, sector, prioridad, estado, fecha, usuario_documento)
+               VALUES (%s, %s, %s, %s, %s, 'Pendiente', CURDATE(), %s)""",
+            (codigo, tipo, asunto, sector, prioridad, session.get('documento'))
         )
         db.commit()
         flash(f'PQR radicada correctamente. Código: {codigo}.', 'success')
     except Exception as e:
         print(f"Radicar PQR: {e}")
-        flash('No se pudo radicar la PQR. Intenta de nuevo.', 'error')
+        flash('No se pudo radicar la PQR. Verifica que esté aplicada migracion_pqrs_usuario.sql.', 'error')
     finally:
         close_db(db, cursor)
     return redirect(url_for('radicar_pqr'))
@@ -939,7 +940,7 @@ def productos():
 
 
 @app.route('/agua')
-@roles_required('administrador')
+@roles_required('administrador', 'usuario')
 def agua():
     """Estado operativo de tanques, caudal y calidad del agua."""
     db = get_db_or_fallback()
@@ -957,6 +958,101 @@ def agua():
         print(f"Agua fallback: {e}")
         close_db(db, cursor)
         return render_template('agua2.html', telemetria=DEMO_TELEMETRIA)
+
+
+@app.route('/avisos')
+@roles_required('usuario')
+def avisos_usuario():
+    return redirect(url_for('inicio') + '#notice-heading')
+
+
+@app.route('/portal-usuario')
+@roles_required('usuario')
+def portal_usuario():
+    return render_template('portal_usuario.html')
+
+
+@app.route('/mis-facturas')
+@roles_required('usuario')
+def mis_facturas():
+    documento = session.get('documento')
+    if not documento:
+        flash('Tu sesión no tiene un documento asociado. Vuelve a ingresar.', 'warning')
+        return redirect(url_for('login'))
+
+    db = get_db_or_fallback()
+    facturas = [
+        factura for factura in DEMO_FACTURAS
+        if str(factura.get('documento', '')) == str(documento)
+    ]
+    if db is not None:
+        cursor = None
+        try:
+            cursor = db.cursor(dictionary=True)
+            cursor.execute(
+                """SELECT numero, fecha, periodo, valor, estado, fecha_pago, metodo
+                   FROM facturas WHERE documento=%s ORDER BY fecha DESC, id DESC""",
+                (documento,)
+            )
+            facturas = cursor.fetchall()
+        except Exception as e:
+            print(f"Facturas del usuario: {e}")
+            flash('No se pudieron cargar tus facturas.', 'error')
+            facturas = []
+        finally:
+            close_db(db, cursor)
+    return render_template('mis_facturas.html', facturas=facturas)
+
+
+@app.route('/mis-pqrs')
+@roles_required('usuario')
+def mis_pqrs():
+    documento = session.get('documento')
+    if not documento:
+        flash('Tu sesión no tiene un documento asociado. Vuelve a ingresar.', 'warning')
+        return redirect(url_for('login'))
+
+    db = get_db_or_fallback()
+    solicitudes = [
+        solicitud for solicitud in DEMO_PQRS
+        if str(solicitud.get('usuario_documento', '')) == str(documento)
+    ]
+    if db is not None:
+        cursor = None
+        try:
+            cursor = db.cursor(dictionary=True)
+            cursor.execute(
+                """SELECT codigo, tipo, asunto, sector, prioridad, fecha, estado
+                   FROM pqrs WHERE usuario_documento=%s ORDER BY id DESC""",
+                (documento,)
+            )
+            solicitudes = cursor.fetchall()
+        except Exception as e:
+            print(f"PQR del usuario: {e}")
+            flash('No se pudieron cargar tus PQR. Verifica la migración de PQRS por usuario.', 'error')
+            solicitudes = []
+        finally:
+            close_db(db, cursor)
+    return render_template('mis_pqrs.html', solicitudes=solicitudes)
+
+
+@app.route('/indicadores-usuario')
+@roles_required('usuario')
+def indicadores_usuario():
+    db = get_db_or_fallback()
+    telemetria = DEMO_TELEMETRIA
+    if db is not None:
+        cursor = None
+        try:
+            cursor = db.cursor(dictionary=True)
+            cursor.execute("SELECT * FROM telemetria ORDER BY id DESC LIMIT 1")
+            telemetria = cursor.fetchone() or DEMO_TELEMETRIA
+        except Exception as e:
+            print(f"Indicadores de usuario: {e}")
+            flash('No se pudieron cargar los indicadores del agua.', 'error')
+        finally:
+            close_db(db, cursor)
+    return render_template('indicadores_usuario.html', telemetria=telemetria)
 
 
 @app.route('/facturacion', methods=['GET', 'POST'])

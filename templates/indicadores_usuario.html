@@ -1,0 +1,45 @@
+{% extends "principal.html" %}
+{% block title %}Indicadores gráficos{% endblock %}
+{% block content %}
+<div class="modulo-card">
+  <h1 class="h5 fw-bold text-success mb-4">Indicadores del nivel de los tanques</h1>
+  <section class="chart-card" aria-label="Gráfico de niveles de tanques">
+    <div class="chart-wrapper">
+      <canvas id="graficaNivelesTanques" role="img" aria-label="Gráfico de barras con los niveles de los tanques en porcentaje"></canvas>
+    </div>
+  </section>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+  const tankChart = document.getElementById('graficaNivelesTanques');
+  if (tankChart) {
+    new Chart(tankChart, {
+      type: 'bar',
+      data: {
+        labels: ['Tanque principal', 'Tanque elevado'],
+        datasets: [{
+          data: [
+            {{ telemetria.tanque_principal_nivel|default(0) }},
+            {{ telemetria.tanque_alto_nivel|default(0) }}
+          ],
+          backgroundColor: ['#24A86B', '#26A3C4'],
+          borderRadius: 10
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            ticks: { callback: value => `${value}%` }
+          }
+        }
+      }
+    });
+  }
+</script>
+{% endblock %}
