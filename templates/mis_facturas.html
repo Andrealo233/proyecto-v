@@ -16,7 +16,7 @@
   <div class="table-responsive">
     <table class="table table-hover align-middle">
       <thead>
-        <tr><th>Factura</th><th>Fecha</th><th>Periodo</th><th>Valor</th><th>Estado</th><th>Fecha de pago</th></tr>
+        <tr><th>Factura</th><th>Fecha</th><th>Periodo</th><th>Valor</th><th>Estado</th><th>Fecha de pago</th><th>Comprobante</th></tr>
       </thead>
       <tbody>
         {% for factura in facturas %}
@@ -27,9 +27,16 @@
             <td>${{ factura.valor|cop }}</td>
             <td>{{ factura.estado }}</td>
             <td>{{ factura.fecha_pago or '—' }}</td>
+            <td>
+              {% if factura.estado == 'Pagada' %}
+                <a class="btn btn-outline-success btn-sm" href="{{ url_for('comprobante_pago', numero=factura.numero) }}">Ver comprobante</a>
+              {% else %}
+                <span class="text-muted">Pendiente</span>
+              {% endif %}
+            </td>
           </tr>
         {% else %}
-          <tr><td colspan="6" class="text-center text-muted py-4">Todavía no tienes facturas registradas.</td></tr>
+          <tr><td colspan="7" class="text-center text-muted py-4">Todavía no tienes facturas registradas.</td></tr>
         {% endfor %}
       </tbody>
     </table>

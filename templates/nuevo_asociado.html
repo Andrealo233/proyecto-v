@@ -39,6 +39,15 @@
             <label for="telefono" class="form-label">Teléfono</label>
             <input id="telefono" type="tel" name="telefono" class="form-control" maxlength="30" autocomplete="tel">
           </div>
+          <div class="col-md-6">
+            <label for="organizacion_id" class="form-label">Organización *</label>
+            <select id="organizacion_id" name="organizacion_id" class="form-select" required>
+              <option value="">Selecciona una organización...</option>
+              {% for organizacion in organizaciones %}
+                <option value="{{ organizacion.id }}" {% if session.get('organizacion_id') == organizacion.id or (not session.get('organizacion_id') and organizaciones|length == 1) %}selected{% endif %}>{{ organizacion.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
           <div class="col-md-4">
             <label for="vereda" class="form-label">Vereda</label>
             <select id="vereda" name="vereda" class="form-select">

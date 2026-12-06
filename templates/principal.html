@@ -15,7 +15,7 @@
   <header class="topbar-veredal py-2 px-4">
     <div class="container-fluid d-flex flex-wrap align-items-center justify-content-between gap-3">
       <div class="d-flex align-items-center gap-3">
-        {% if session.get('rol') == 'administrador' %}
+        {% if session.get('rol') in ['administrador', 'superadministrador'] %}
           <button type="button" class="logo-menu-trigger" data-menu-toggle aria-controls="menu-radial-overlay" aria-expanded="false" aria-label="Abrir menú de navegación">
             <img src="{{ url_for('static', filename='img/logo.ico') }}" alt="Logo VeredalApp" class="logo-grande">
           </button>
@@ -30,13 +30,20 @@
 
       <div class="d-flex align-items-center gap-2">
         <span class="badge badge-user px-3 py-2 rounded-pill" style="background: rgba(255, 255, 255, 0.65); color: #135E42; border: 1px solid rgba(19, 94, 66, 0.15);">
-          👤 {{ session.get('usuario') }} · {{ 'Administrador' if session.get('rol') == 'administrador' else 'Usuario' }}
+          👤 {{ session.get('usuario') }} · {{ 'Superadministrador' if session.get('rol') == 'superadministrador' else ('Administrador' if session.get('rol') == 'administrador' else 'Usuario') }}{% if session.get('organizacion_nombre') %} · {{ session.get('organizacion_nombre') }}{% endif %}
         </span>
         {% if session.get('rol') == 'usuario' %}
           <a href="{{ url_for('portal_usuario') }}" class="btn btn-outline-success btn-sm rounded-pill">Mi espacio</a>
           <a href="{{ url_for('mis_facturas') }}" class="btn btn-outline-success btn-sm rounded-pill">Mis facturas</a>
           <a href="{{ url_for('mis_pqrs') }}" class="btn btn-outline-success btn-sm rounded-pill">Mis PQR</a>
+          <a href="{{ url_for('servicios_comunitarios') }}" class="btn btn-outline-success btn-sm rounded-pill">Servicios</a>
           <a href="{{ url_for('avisos_usuario') }}" class="btn btn-outline-success btn-sm rounded-pill">Avisos</a>
+        {% elif session.get('rol') in ['administrador', 'superadministrador'] %}
+          <a href="{{ url_for('servicios_comunitarios') }}" class="btn btn-outline-success btn-sm rounded-pill">Servicios</a>
+          <a href="{{ url_for('administrar_organizaciones') }}" class="btn btn-outline-success btn-sm rounded-pill">Organizaciones</a>
+          {% if session.get('rol') == 'superadministrador' %}
+            <a href="{{ url_for('administrar_administradores') }}" class="btn btn-outline-success btn-sm rounded-pill">Administradores</a>
+          {% endif %}
         {% endif %}
         <a href="{{ url_for('inicio') }}" class="btn btn-outline-success btn-sm rounded-pill">Inicio</a>
         <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm rounded-pill">Cerrar sesión</a>
@@ -44,7 +51,7 @@
     </div>
   </header>
 
-  {% if session.get('rol') == 'administrador' %}
+  {% if session.get('rol') in ['administrador', 'superadministrador'] %}
     <div class="radial-menu-overlay" id="menu-radial-overlay" data-menu-overlay role="dialog" aria-modal="true" aria-label="Menú de navegación" hidden>
       <nav class="radial-menu-wheel" aria-label="Navegación principal">
         <svg class="radial-menu-sectors" viewBox="0 0 440 440" role="group" aria-label="Secciones de VeredalApp">

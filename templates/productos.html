@@ -5,7 +5,7 @@
   <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
     <div>
       <h5 class="fw-bold mb-1" style="color: var(--title-dark);">Gestión de Asociados y Viviendas</h5>
-      <p class="text-muted mb-0">Asigna una o varias casas a cada asociado y configura su frecuencia de pago.</p>
+      <p class="text-muted mb-0">Asigna viviendas, configura la frecuencia y administra la activación del servicio. La tarifa es fija por vivienda y no depende del consumo.</p>
     </div>
     <a class="btn btn-verde" href="{{ url_for('nuevo_asociado') }}">+ Nuevo Asociado</a>
   </div>
@@ -40,12 +40,13 @@
   <div class="table-responsive" data-cartilla-page data-cartilla-label="Asociados y viviendas">
     <table class="table table-hover align-middle">
       <thead>
-        <tr><th>Asociado</th><th>Documento</th><th>Vereda</th><th>Viviendas</th><th>Frecuencia</th><th>Valor por vivienda</th><th>Total del periodo</th><th>Administrar</th></tr>
+        <tr><th>Asociado</th><th>Organización</th><th>Documento</th><th>Vereda</th><th>Viviendas</th><th>Frecuencia</th><th>Valor por vivienda</th><th>Total del periodo</th><th>Estado del servicio</th><th>Administrar</th></tr>
       </thead>
       <tbody>
         {% for a in asociados %}
         <tr>
           <td class="fw-bold">{{ a.nombre }}</td>
+          <td>{{ a.organizacion_nombre or 'Organización principal' }}</td>
           <td>{{ a.documento }}</td>
           <td>{{ a.vereda or '—' }}</td>
           <td>
@@ -64,6 +65,15 @@
           <td>${{ a.valor_por_vivienda|cop }}</td>
           <td class="fw-bold">${{ a.total|cop }}</td>
           <td>
+            <form method="POST" action="{{ url_for('cambiar_estado_asociado', asociado_id=a.id) }}" class="d-flex gap-2">
+              <select class="form-select form-select-sm" name="estado" aria-label="Estado del servicio de {{ a.nombre }}">
+                <option value="Activo" {% if a.estado == 'Activo' %}selected{% endif %}>Activo</option>
+                <option value="Suspendido" {% if a.estado == 'Suspendido' %}selected{% endif %}>Suspendido</option>
+              </select>
+              <button class="btn btn-outline-success btn-sm" type="submit">Guardar</button>
+            </form>
+          </td>
+          <td>
             <details>
               <summary class="btn btn-outline-success btn-sm">Editar</summary>
               <form method="POST" action="{{ url_for('actualizar_viviendas', asociado_id=a.id) }}" class="mt-2" style="min-width: 260px;">
@@ -81,7 +91,7 @@
           </td>
         </tr>
         {% else %}
-        <tr><td colspan="8" class="text-center text-muted py-4">No hay asociados registrados.</td></tr>
+        <tr><td colspan="10" class="text-center text-muted py-4">No hay asociados registrados.</td></tr>
         {% endfor %}
       </tbody>
     </table>

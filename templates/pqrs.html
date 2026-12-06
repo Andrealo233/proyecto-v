@@ -73,11 +73,12 @@
   <!-- Tabla de PQRS -->
   <div class="table-responsive" data-cartilla-page data-cartilla-label="Listado de PQRS">
     <table class="table table-hover">
-      <thead><tr><th>Código</th><th>Tipo</th><th>Asunto</th><th>Sector</th><th>Prioridad</th><th>Fecha</th><th>Estado</th></tr></thead>
+      <thead><tr><th>Código</th><th>Organización</th><th>Tipo</th><th>Asunto</th><th>Sector</th><th>Prioridad</th><th>Fecha</th><th>Estado</th><th>Seguimiento</th></tr></thead>
       <tbody>
         {% for p in pqrs %}
         <tr>
           <td class="fw-bold">{{ p.codigo }}</td>
+          <td>{{ p.organizacion_nombre or 'Organización principal' }}</td>
           <td><span class="badge bg-info">{{ p.tipo }}</span></td>
           <td>{{ p.asunto }}</td>
           <td><span class="badge bg-success bg-opacity-10">{{ p.sector }}</span></td>
@@ -101,6 +102,16 @@
             {% else %}
               <span class="badge bg-info">{{ p.estado }}</span>
             {% endif %}
+          </td>
+          <td>
+            <form method="POST" action="{{ url_for('cambiar_estado_pqrs', codigo=p.codigo) }}" class="d-flex gap-2">
+              <select class="form-select form-select-sm" name="estado" aria-label="Estado de PQRS {{ p.codigo }}">
+                {% for estado in ['Pendiente', 'En proceso', 'Resuelto'] %}
+                  <option value="{{ estado }}" {% if p.estado == estado %}selected{% endif %}>{{ estado }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-outline-success btn-sm" type="submit">Guardar</button>
+            </form>
           </td>
         </tr>
         {% endfor %}

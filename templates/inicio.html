@@ -28,6 +28,12 @@
       border-radius: 50%;
       text-align: center;
     }
+    .home-content:has(.home-actions-menu[open]) {
+      aspect-ratio: auto;
+      min-height: 740px;
+      border-radius: 42px;
+      overflow: visible;
+    }
     .home-content::before { display: none; }
     .home-content > .alert, .home-content > .notice-board, .home-content > .text-center { width: 100%; }
     .notice-board {
@@ -125,11 +131,72 @@
     .book-tab-next { right: 7px; }
     .book-footer { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 14px; }
     .book-page-indicator { display: inline-flex; align-items: center; min-height: 32px; padding: 5px 16px; border: 1px solid rgba(33, 134, 94, 0.2); border-radius: 999px; background: rgba(255, 255, 255, 0.72); color: #135E42; font-size: 0.88rem; font-weight: 700; }
-    .home-actions { max-width: 420px; margin: 0 auto; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-    .home-actions .btn { padding: 10px 16px; font-size: 0.9rem; }
+    .home-actions-menu { width: 100%; max-width: 490px; margin: 0 auto; }
+    .home-actions-toggle {
+      display: flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 18px;
+      border: 1px solid rgba(19, 94, 66, 0.2);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.82);
+      box-shadow: 0 8px 20px rgba(19, 94, 66, 0.12);
+      color: #135E42;
+      cursor: pointer;
+      font-weight: 750;
+      list-style: none;
+    }
+    .home-actions-toggle::-webkit-details-marker { display: none; }
+    .home-actions-toggle:focus-visible { outline: 3px solid rgba(39, 164, 112, 0.5); outline-offset: 3px; }
+    .home-actions-toggle-icon {
+      display: grid;
+      width: 34px;
+      height: 34px;
+      place-items: center;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #229A67, #27A4B0);
+      color: #fff;
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+    .home-actions-toggle-icon::before { content: "+"; }
+    .home-actions-menu[open] .home-actions-toggle-icon::before { content: "×"; }
+    .home-actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      max-width: 490px;
+      margin: 16px auto 0;
+    }
+    .home-actions .btn {
+      display: flex;
+      min-height: 70px;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 20px;
+      font-size: 0.9rem;
+      text-align: left;
+      white-space: normal;
+    }
+    .home-action-icon {
+      display: grid;
+      flex: 0 0 40px;
+      width: 40px;
+      height: 40px;
+      place-items: center;
+      border-radius: 50%;
+      background: rgba(39, 164, 112, 0.12);
+      font-size: 1.15rem;
+    }
+    .home-logout { margin-top: 12px; }
     @media (max-width: 576px) {
       .home-page { padding: 16px; }
       .home-content { padding: 22px; }
+      .home-content:has(.home-actions-menu[open]) { min-height: 0; border-radius: 28px; }
       .notice-board { padding: 18px; border-radius: 24px; }
       .notice-heading { gap: 8px; }
       .notice-heading h2 { font-size: 1.1rem; }
@@ -156,6 +223,8 @@
     }
     @media (max-width: 576px) {
       .home-content { padding: 44px 22px; border-radius: 42% / 10%; }
+      .home-actions { grid-template-columns: 1fr; }
+      .home-actions .btn { min-height: 60px; }
     }
   </style>
 </head>
@@ -169,7 +238,7 @@
           <small>Gestión del agua veredal y organizaciones comunitarias · Antioquia</small>
         </span>
       </a>
-      {% if session.get('rol') == 'administrador' %}
+      {% if session.get('rol') in ['administrador', 'superadministrador'] %}
         <a class="btn btn-verde home-admin-access" href="{{ url_for('dashboard') }}">Panel de Administrador</a>
       {% elif session.get('rol') == 'usuario' %}
         <a class="btn btn-verde home-user-access" href="{{ url_for('portal_usuario') }}">Mi espacio</a>
@@ -195,6 +264,22 @@
       {% endif %}
 
       <section class="notice-board" aria-labelledby="notice-heading">
+        {% if organizacion %}
+          {% if session.get('rol') != 'usuario' %}
+            <form method="GET" action="{{ url_for('inicio') }}" class="row justify-content-center align-items-end g-2 mb-3">
+              <div class="col-sm-8 col-md-6 text-start">
+                <label for="organizacion-publica" class="form-label small fw-bold mb-1">Ver comunicados de</label>
+                <select id="organizacion-publica" class="form-select form-select-sm" name="organizacion_id" onchange="this.form.submit()">
+                  {% for item in organizaciones %}
+                    <option value="{{ item.id }}" {% if item.id == organizacion.id %}selected{% endif %}>{{ item.nombre }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+            </form>
+          {% else %}
+            <p class="text-center small fw-bold text-success mb-3">{{ organizacion.nombre }}</p>
+          {% endif %}
+        {% endif %}
         <div class="notice-heading">
           <div>
             <span class="book-kicker">Boletín comunitario</span>
@@ -241,19 +326,43 @@
       </section>
 
       <div class="text-center">
-        {% if session.get('rol') == 'administrador' %}
+        {% if session.get('rol') in ['administrador', 'superadministrador'] %}
           <p class="fw-bold text-success">Sesión de Administrador: {{ session.get('usuario') }}</p>
-          <div class="home-actions">
-            <a class="btn btn-verde rounded-pill" href="{{ url_for('administrar_publicaciones') }}">Gestionar publicaciones</a>
-            <a class="btn btn-outline-success rounded-pill" href="{{ url_for('nuevo_asociado') }}">Nuevo Asociado</a>
-            <a class="btn btn-outline-success rounded-pill" href="{{ url_for('dashboard') }}">Indicadores</a>
-            <a class="btn btn-outline-secondary rounded-pill" href="{{ url_for('logout') }}">Cerrar sesión</a>
-          </div>
+          <details class="home-actions-menu">
+            <summary class="home-actions-toggle">
+              <span class="home-actions-toggle-icon" aria-hidden="true"></span>
+              <span>Acciones de administración</span>
+            </summary>
+            <nav class="home-actions" aria-label="Acciones de administración">
+              <a class="btn btn-verde" href="{{ url_for('administrar_publicaciones') }}">
+                <span class="home-action-icon" aria-hidden="true">📢</span><span>Gestionar publicaciones</span>
+              </a>
+              <a class="btn btn-outline-success" href="{{ url_for('servicios_comunitarios') }}">
+                <span class="home-action-icon" aria-hidden="true">🤝</span><span>Servicios comunitarios</span>
+              </a>
+              <a class="btn btn-outline-success" href="{{ url_for('administrar_organizaciones') }}">
+                <span class="home-action-icon" aria-hidden="true">🏘️</span><span>Organizaciones</span>
+              </a>
+              {% if session.get('rol') == 'superadministrador' %}
+                <a class="btn btn-outline-success" href="{{ url_for('administrar_administradores') }}">
+                  <span class="home-action-icon" aria-hidden="true">👥</span><span>Gestionar administradores</span>
+                </a>
+              {% endif %}
+              <a class="btn btn-outline-success" href="{{ url_for('nuevo_asociado') }}">
+                <span class="home-action-icon" aria-hidden="true">➕</span><span>Nuevo asociado</span>
+              </a>
+              <a class="btn btn-outline-success" href="{{ url_for('dashboard') }}">
+                <span class="home-action-icon" aria-hidden="true">📊</span><span>Indicadores</span>
+              </a>
+            </nav>
+          </details>
+          <a class="btn btn-outline-secondary rounded-pill home-logout" href="{{ url_for('logout') }}">Cerrar sesión</a>
         {% elif session.get('rol') == 'usuario' %}
           <p class="fw-bold text-success">Sesión de Usuario: {{ session.get('usuario') }}</p>
           <div class="d-flex flex-wrap justify-content-center gap-2">
             <a class="btn btn-verde" href="{{ url_for('portal_usuario') }}">Mi espacio</a>
             <a class="btn btn-outline-success" href="{{ url_for('mis_facturas') }}">Mis facturas</a>
+            <a class="btn btn-outline-success" href="{{ url_for('servicios_comunitarios') }}">Servicios comunitarios</a>
             <a class="btn btn-outline-success" href="{{ url_for('agua') }}">Estado del agua</a>
             <a class="btn btn-outline-success" href="{{ url_for('indicadores_usuario') }}">Indicadores gráficos</a>
             <a class="btn btn-outline-success" href="{{ url_for('mi_cuenta') }}">Mi cuenta</a>

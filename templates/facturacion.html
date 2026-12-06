@@ -38,12 +38,21 @@
     </div>
   </section>
 
+  <section class="section-card p-4 mb-4" data-cartilla-page data-cartilla-label="Generación de facturas">
+    <h2 class="h6 fw-bold text-success">Facturación del periodo actual</h2>
+    <p class="small text-muted">Crea facturas pendientes solo para servicios activos con viviendas asignadas. La generación puede repetirse sin duplicar la misma factura mensual o quincenal.</p>
+    <form method="POST">
+      <input type="hidden" name="action" value="generate_invoices">
+      <button class="btn btn-verde" type="submit">Generar facturas del periodo</button>
+    </form>
+  </section>
+
   <section class="mb-4" data-cartilla-page data-cartilla-label="Cuentas de asociados">
     <h2 class="h6 fw-bold text-success">Cuentas de asociados</h2>
     <div class="table-responsive">
       <table class="table table-hover align-middle">
         <thead>
-          <tr><th>Asociado</th><th>Viviendas</th><th>Frecuencia</th><th>Valor por vivienda</th><th>Aportes recurrentes</th><th>Total del periodo</th><th>Administrar aportes</th></tr>
+          <tr><th>Asociado</th><th>Organización</th><th>Viviendas</th><th>Frecuencia</th><th>Valor por vivienda</th><th>Aportes recurrentes</th><th>Total del periodo</th><th>Administrar aportes</th></tr>
         </thead>
         <tbody>
           {% for a in asociados %}
@@ -52,6 +61,7 @@
               <strong>{{ a.nombre }}</strong>
               <small class="d-block text-muted">{{ a.documento }}</small>
             </td>
+            <td>{{ a.organizacion_nombre or 'Organización principal' }}</td>
             <td>
               <strong>{{ a.cantidad_viviendas }}</strong>
               {% if a.viviendas %}
@@ -102,7 +112,7 @@
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="7" class="text-center text-muted py-4">No hay asociados registrados.</td></tr>
+          <tr><td colspan="8" class="text-center text-muted py-4">No hay asociados registrados.</td></tr>
           {% endfor %}
         </tbody>
       </table>
@@ -114,29 +124,37 @@
     <p class="small text-muted">Los registros anteriores se conservan como historial; no cambian el nuevo cálculo por vivienda.</p>
     <div class="table-responsive">
       <table class="table table-sm table-hover align-middle">
-        <thead><tr><th>Factura</th><th>Asociado</th><th>Periodo</th><th>Valor histórico</th><th>Estado</th><th>Acción</th></tr></thead>
+        <thead><tr><th>Factura</th><th>Asociado</th><th>Organización</th><th>Periodo</th><th>Valor histórico</th><th>Estado</th><th>Acción</th></tr></thead>
         <tbody>
           {% for f in facturas %}
           <tr>
             <td>{{ f.numero }}</td>
             <td>{{ f.asociado }}<small class="d-block text-muted">{{ f.documento }}</small></td>
+            <td>{{ f.organizacion_nombre or 'Organización principal' }}</td>
             <td>{{ f.periodo }}</td>
             <td>${{ f.valor|cop }}</td>
             <td>{{ f.estado }}</td>
             <td>
               {% if f.estado != 'Pagada' %}
-                <form method="POST">
+                <form method="POST" class="d-flex flex-column gap-2">
                   <input type="hidden" name="action" value="pay_invoice">
                   <input type="hidden" name="id_factura" value="{{ f.id }}">
+                  <select class="form-select form-select-sm" name="metodo" aria-label="Método de pago de {{ f.numero }}" required>
+                    <option value="">Método manual...</option>
+                    <option value="Efectivo">Efectivo</option>
+                    <option value="Transferencia">Transferencia</option>
+                    <option value="Consignación">Consignación</option>
+                  </select>
                   <button class="btn btn-outline-success btn-sm" type="submit">Registrar pago</button>
                 </form>
               {% else %}
                 <span class="text-success fw-bold">Pagada</span>
+                <small class="d-block text-muted">{{ f.metodo or 'Método sin registrar' }}</small>
               {% endif %}
             </td>
           </tr>
           {% else %}
-          <tr><td colspan="6" class="text-center text-muted py-3">No hay facturas anteriores.</td></tr>
+          <tr><td colspan="7" class="text-center text-muted py-3">No hay facturas anteriores.</td></tr>
           {% endfor %}
         </tbody>
       </table>

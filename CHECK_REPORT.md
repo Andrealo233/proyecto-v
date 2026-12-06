@@ -33,3 +33,21 @@ Las pruebas funcionales anteriores de formularios se ejecutaron con almacenamien
 - La migracion se aplico a `veredal_db`: se conservo el asociado existente sin asignarle viviendas y la tarifa inicial quedo en $15.000 COP.
 - Pasaron 8 pruebas de facturacion con `python -m unittest discover -s tests -v`.
 - Tras la migracion, las rutas `/facturacion`, `/productos`, `/nuevo-asociado` y `/mi-cuenta` respondieron 200 en pruebas Flask conectadas a MySQL.
+
+## Actualizacion de casos de uso
+
+- Se agrego el perfil unico de Superadministrador, configurado mediante `SUPERADMIN_USERNAME` y `SUPERADMIN_PASSWORD`. Este perfil puede crear, suspender y reactivar cuentas de Administrador.
+- Las acciones de sesiones autenticadas se guardan en la tabla `auditoria`; no se almacenan contrasenas ni contenidos de formularios.
+- Administracion de asociados permite activar o suspender el servicio. Las facturas por periodo se generan para servicios activos con viviendas registradas y pueden volver a generarse sin duplicar la misma factura mensual o quincenal.
+- El pago manual registra el metodo y deja disponible un comprobante imprimible. No hay integracion de pago en linea porque el proyecto no tiene una pasarela configurada.
+- Se agregaron publicacion de servicios comunitarios, solicitudes de usuarios y seguimiento administrativo; tambien se puede cambiar el estado de una PQRS.
+- En bases existentes, configura las credenciales del Superadministrador y aplica `migracion_roles_servicios_auditoria.sql`. La migracion no se ejecuta automaticamente. Reinicia la aplicacion despues de configurar las variables de entorno.
+- El modo demostracion conserva servicios, solicitudes y pagos solo en memoria; para persistencia, la base de datos y la migracion deben estar disponibles.
+- La generacion de facturas es una accion administrativa del periodo actual; la ejecucion programada automatica requiere configurar un planificador del entorno.
+- Validacion de esta actualizacion: 34 pruebas pasan con `python -m unittest discover -s tests -v`; `git diff --check` y el diagnostico de sintaxis Pylance no reportan errores.
+
+## Multi-organizacion
+
+- Los usuarios, asociados, facturas, PQRS, publicaciones, servicios comunitarios, telemetria, instalaciones y actividad quedan vinculados a una organizacion. Los usuarios consultan solo la informacion de su organizacion; Administradores y Superadministradores pueden gestionar todas.
+- La tarifa mensual se mantiene compartida. Los datos existentes se asignan a "Organizacion principal".
+- En instalaciones nuevas, `sql` crea el esquema multi-organizacion. En bases existentes, aplica una sola vez `migracion_roles_servicios_auditoria.sql` despues de respaldar la base de datos. La migracion no se ha aplicado a la base real.

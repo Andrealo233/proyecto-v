@@ -38,6 +38,15 @@
           <input id="telefono" type="tel" name="telefono" class="form-control" maxlength="20" autocomplete="tel">
         </div>
         <div class="mb-3">
+          <label for="organizacion_id" class="form-label">Organización *</label>
+          <select id="organizacion_id" name="organizacion_id" class="form-select" required>
+            <option value="">Selecciona tu organización...</option>
+            {% for organizacion in organizaciones %}
+              <option value="{{ organizacion.id }}" {% if organizaciones|length == 1 %}selected{% endif %}>{{ organizacion.nombre }}{% if organizacion.vereda %} — {{ organizacion.vereda }}{% endif %}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
           <label for="clave" class="form-label">Contraseña (mínimo 8 caracteres) *</label>
           <input id="clave" type="password" name="clave" class="form-control" minlength="8" autocomplete="new-password" required>
         </div>

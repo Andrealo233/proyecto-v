@@ -31,6 +31,54 @@ class PublicationBookTests(unittest.TestCase):
         self.assertIn('Página 1 de 1', html)
         self.assertNotIn('class="book-tab book-tab-next"', html)
 
+    def test_public_homepage_shows_only_the_selected_organization(self):
+        organizations = [
+            {'id': 1, 'nombre': 'Organización principal', 'activo': 1},
+            {'id': 2, 'nombre': 'Acueducto La Loma', 'activo': 1},
+        ]
+        publications = [
+            {
+                'id': 1,
+                'titulo': 'Aviso principal',
+                'contenido': 'Principal',
+                'activo': 1,
+                'organizacion_id': 1,
+            },
+            {
+                'id': 2,
+                'titulo': 'Aviso La Loma',
+                'contenido': 'La Loma',
+                'activo': 1,
+                'organizacion_id': 2,
+            },
+        ]
+        with patch('app.get_db', return_value=None), \
+                patch('app.DEMO_ORGANIZACIONES', organizations), \
+                patch('app.DEMO_PUBLICACIONES', publications):
+            response = app_module.app.test_client().get('/?organizacion_id=2')
+
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('Aviso La Loma', html)
+        self.assertNotIn('Aviso principal', html)
+
+    def test_admin_home_actions_are_collapsible_and_keep_logout_separate(self):
+        with patch('app.get_db', return_value=None):
+            with app_module.app.test_client() as client:
+                with client.session_transaction() as user_session:
+                    user_session['usuario'] = 'Admin'
+                    user_session['rol'] = 'administrador'
+                response = client.get('/')
+
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn('<details class="home-actions-menu">', html)
+        self.assertIn('<summary class="home-actions-toggle">', html)
+        self.assertIn('aria-label="Acciones de administración"', html)
+        self.assertIn('>Gestionar publicaciones</span>', html)
+        self.assertIn('href="/logout"', html)
+        self.assertNotIn('Gestionar administradores', html)
+
 
 if __name__ == '__main__':
     unittest.main()

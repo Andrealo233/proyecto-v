@@ -1,0 +1,130 @@
+{% extends "principal.html" %}
+{% block title %}Servicios Comunitarios{% endblock %}
+{% block content %}
+<div class="modulo-card">
+  <header class="mb-4">
+    <h1 class="h4 fw-bold text-success mb-1">Servicios comunitarios</h1>
+    <p class="text-muted mb-0">Consulta servicios publicados, registra solicitudes y haz seguimiento a su estado.</p>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if migration_error %}
+    <div class="alert alert-warning" role="alert">
+      La información requiere las tablas creadas por <code>migracion_roles_servicios_auditoria.sql</code>.
+    </div>
+  {% endif %}
+
+  {% if es_administrador %}
+    <section class="section-card mb-4" data-cartilla-page data-cartilla-label="Publicar servicio comunitario">
+      <h2 class="h6 fw-bold text-success">Publicar un servicio</h2>
+      <form method="POST" action="{{ url_for('publicar_servicio_comunitario') }}" class="row g-3">
+        <div class="col-md-4">
+          <label for="servicio-organizacion" class="form-label">Organización</label>
+          <select id="servicio-organizacion" class="form-select" name="organizacion_id" required>
+            <option value="">Selecciona...</option>
+            {% for organizacion in organizaciones %}
+              <option value="{{ organizacion.id }}" {% if organizaciones|length == 1 %}selected{% endif %}>{{ organizacion.nombre }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-5">
+          <label for="servicio-titulo" class="form-label">Nombre del servicio</label>
+          <input id="servicio-titulo" class="form-control" name="titulo" maxlength="160" required>
+        </div>
+        <div class="col-md-7">
+          <label for="servicio-descripcion" class="form-label">Descripción y condiciones</label>
+          <textarea id="servicio-descripcion" class="form-control" name="descripcion" rows="3" maxlength="2000" required></textarea>
+        </div>
+        <div class="col-12">
+          <div class="form-check">
+            <input id="servicio-activo" class="form-check-input" type="checkbox" name="activo" value="1" checked>
+            <label class="form-check-label" for="servicio-activo">Disponible para solicitudes</label>
+          </div>
+        </div>
+        <div class="col-12"><button class="btn btn-verde" type="submit">Publicar servicio</button></div>
+      </form>
+    </section>
+  {% endif %}
+
+  <section class="section-card mb-4" data-cartilla-page data-cartilla-label="Servicios publicados">
+    <h2 class="h6 fw-bold text-success">{{ 'Servicios publicados' if es_administrador else 'Servicios disponibles' }}</h2>
+    <div class="row g-3">
+      {% for servicio in servicios %}
+      <div class="col-md-6">
+        <article class="section-card h-100">
+          <div class="d-flex justify-content-between align-items-start gap-2">
+            <div>
+              <h3 class="h6 fw-bold text-success mb-1">{{ servicio.titulo }}</h3>
+              {% if es_administrador %}<small class="text-muted">{{ servicio.organizacion_nombre or 'Organización principal' }}</small>{% endif %}
+            </div>
+            {% if es_administrador %}
+              <span class="badge {{ 'bg-success' if servicio.activo else 'bg-secondary' }}">{{ 'Activo' if servicio.activo else 'Inactivo' }}</span>
+            {% endif %}
+          </div>
+          <p class="text-muted">{{ servicio.descripcion }}</p>
+          {% if es_administrador %}
+            <form method="POST" action="{{ url_for('cambiar_estado_servicio_comunitario', servicio_id=servicio.id) }}">
+              <input type="hidden" name="activo" value="{{ 0 if servicio.activo else 1 }}">
+              <button class="btn btn-outline-success btn-sm" type="submit">{{ 'Desactivar' if servicio.activo else 'Activar' }}</button>
+            </form>
+          {% else %}
+            <form method="POST" action="{{ url_for('solicitar_servicio_comunitario') }}">
+              <input type="hidden" name="servicio_id" value="{{ servicio.id }}">
+              <label for="detalle-servicio-{{ servicio.id }}" class="form-label small">Detalle de la solicitud (opcional)</label>
+              <textarea id="detalle-servicio-{{ servicio.id }}" class="form-control mb-2" name="detalle" rows="2" maxlength="500"></textarea>
+              <button class="btn btn-verde btn-sm" type="submit">Solicitar servicio</button>
+            </form>
+          {% endif %}
+        </article>
+      </div>
+      {% else %}
+      <div class="col-12 text-muted">No hay servicios comunitarios {{ 'registrados' if es_administrador else 'disponibles' }}.</div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="table-responsive" data-cartilla-page data-cartilla-label="Solicitudes comunitarias">
+    <h2 class="h6 fw-bold text-success">{{ 'Seguimiento de solicitudes' if es_administrador else 'Mis solicitudes' }}</h2>
+    <table class="table table-hover align-middle">
+      <thead>
+        <tr>
+          {% if es_administrador %}<th>Documento</th><th>Organización</th>{% endif %}
+          <th>Servicio</th><th>Detalle</th><th>Fecha</th><th>Estado</th>
+          {% if es_administrador %}<th>Actualizar</th>{% endif %}
+        </tr>
+      </thead>
+      <tbody>
+        {% for solicitud in solicitudes %}
+        <tr>
+          {% if es_administrador %}<td>{{ solicitud.usuario_documento }}</td>{% endif %}
+          {% if es_administrador %}<td>{{ solicitud.organizacion_nombre or 'Organización principal' }}</td>{% endif %}
+          <td class="fw-bold">{{ solicitud.servicio_titulo }}</td>
+          <td>{{ solicitud.detalle or '—' }}</td>
+          <td>{{ solicitud.creado_en }}</td>
+          <td>{{ solicitud.estado }}</td>
+          {% if es_administrador %}
+          <td>
+            <form method="POST" action="{{ url_for('cambiar_estado_solicitud_servicio', solicitud_id=solicitud.id) }}" class="d-flex gap-2">
+              <select class="form-select form-select-sm" name="estado" aria-label="Estado de solicitud {{ solicitud.id }}">
+                {% for estado in ['Pendiente', 'Aprobada', 'Rechazada', 'Completada'] %}
+                  <option value="{{ estado }}" {% if solicitud.estado == estado %}selected{% endif %}>{{ estado }}</option>
+                {% endfor %}
+              </select>
+              <button class="btn btn-outline-success btn-sm" type="submit">Guardar</button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% else %}
+        <tr><td colspan="{{ 7 if es_administrador else 4 }}" class="text-center text-muted py-4">No hay solicitudes comunitarias registradas.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

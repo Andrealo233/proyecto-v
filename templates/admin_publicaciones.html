@@ -27,6 +27,16 @@
         <form method="POST" action="{{ url_for('administrar_publicaciones') }}" class="section-card p-4 mb-4" data-cartilla-page data-cartilla-label="Editar comunicado">
           <input type="hidden" name="publicacion_id" value="{{ publicacion.id if publicacion else '' }}">
           <div class="mb-3">
+            <label for="organizacion_id" class="form-label">Organización *</label>
+            <select id="organizacion_id" name="organizacion_id" class="form-select" required>
+              <option value="">Selecciona una organización...</option>
+              {% for organizacion in organizaciones %}
+                {% set publicacion_organizacion_id = publicacion.organizacion_id if publicacion else none %}
+                <option value="{{ organizacion.id }}" {% if publicacion_organizacion_id == organizacion.id or (not publicacion and organizaciones|length == 1) %}selected{% endif %}>{{ organizacion.nombre }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="mb-3">
             <label for="titulo" class="form-label">Título *</label>
             <input id="titulo" type="text" name="titulo" class="form-control" maxlength="160" value="{{ publicacion.titulo if publicacion else '' }}" required>
           </div>
@@ -49,7 +59,7 @@
           {% if publicaciones %}
             <div class="table-responsive">
               <table class="table table-hover align-middle">
-                <thead><tr><th>Título</th><th>Estado</th><th>Actualizado</th><th></th></tr></thead>
+                <thead><tr><th>Título</th><th>Organización</th><th>Estado</th><th>Actualizado</th><th></th></tr></thead>
                 <tbody>
                   {% for post in publicaciones %}
                     <tr>
@@ -57,6 +67,7 @@
                         <strong>{{ post.titulo }}</strong>
                         <div class="small text-muted">{{ post.contenido }}</div>
                       </td>
+                      <td>{{ post.organizacion_nombre or 'Organización principal' }}</td>
                       <td>{% if post.activo %}<span class="badge bg-success">Publicado</span>{% else %}<span class="badge bg-secondary">Oculto</span>{% endif %}</td>
                       <td>{{ post.actualizado_en }}</td>
                       <td><a class="btn btn-outline-success btn-sm" href="{{ url_for('administrar_publicaciones', editar=post.id) }}">Editar</a></td>

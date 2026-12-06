@@ -1,0 +1,34 @@
+{% extends "principal.html" %}
+{% block title %}Comprobante de pago{% endblock %}
+{% block content %}
+<style>
+  @media print {
+    .topbar-veredal, .cartilla-controls, .no-print { display: none !important; }
+    .cartilla-main { max-width: none; padding: 0; }
+    .cartilla-book { max-width: none; min-height: 0; padding: 24px; border: 0; box-shadow: none; }
+  }
+</style>
+<section class="modulo-card">
+  <div class="d-flex justify-content-between align-items-start gap-3 mb-4">
+    <div>
+      <h1 class="h4 fw-bold text-success mb-1">Comprobante de pago</h1>
+      <p class="text-muted mb-0">Constancia del pago registrado por la organización.</p>
+    </div>
+    <button class="btn btn-verde no-print" type="button" onclick="window.print()">Imprimir</button>
+  </div>
+  <div class="section-card p-4">
+    <dl class="row mb-0">
+      <dt class="col-sm-4">Número de comprobante</dt><dd class="col-sm-8">REC-{{ factura.numero }}</dd>
+      <dt class="col-sm-4">Factura</dt><dd class="col-sm-8">{{ factura.numero }}</dd>
+      <dt class="col-sm-4">Asociado</dt><dd class="col-sm-8">{{ factura.asociado or session.get('usuario') }}</dd>
+      <dt class="col-sm-4">Documento</dt><dd class="col-sm-8">{{ factura.documento }}</dd>
+      <dt class="col-sm-4">Periodo facturado</dt><dd class="col-sm-8">{{ factura.periodo or '—' }}</dd>
+      <dt class="col-sm-4">Valor pagado</dt><dd class="col-sm-8 fw-bold">${{ factura.valor|cop }} COP</dd>
+      <dt class="col-sm-4">Fecha de pago</dt><dd class="col-sm-8">{{ factura.fecha_pago or '—' }}</dd>
+      <dt class="col-sm-4">Método</dt><dd class="col-sm-8">{{ factura.metodo or 'Sin registrar' }}</dd>
+      <dt class="col-sm-4">Estado</dt><dd class="col-sm-8 text-success fw-bold">Pagada</dd>
+    </dl>
+  </div>
+  <a class="btn btn-outline-success mt-3 no-print" href="{{ url_for('mis_facturas') }}">Volver a mis facturas</a>
+</section>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "principal.html" %}
+{% block title %}Organizaciones{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-xl-10">
+    <section class="modulo-card">
+      <header class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <h1 class="h4 fw-bold text-success mb-1">Organizaciones</h1>
+          <p class="text-muted mb-0">Los Administradores pueden gestionar todas las organizaciones. La tarifa de facturación es compartida.</p>
+        </div>
+        <a class="btn btn-outline-success" href="{{ url_for('inicio') }}">Volver al inicio</a>
+      </header>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+
+      {% if migration_error %}
+        <div class="alert alert-warning" role="alert">Aplica <code>migracion_roles_servicios_auditoria.sql</code> para habilitar la administración multi-organización.</div>
+      {% else %}
+        <section class="section-card p-4 mb-4" data-cartilla-page data-cartilla-label="Crear organización">
+          <h2 class="h6 fw-bold text-success">Agregar organización</h2>
+          <form method="POST" action="{{ url_for('administrar_organizaciones') }}" class="row g-3">
+            <div class="col-md-5">
+              <label for="nombre-organizacion" class="form-label">Nombre *</label>
+              <input id="nombre-organizacion" name="nombre" class="form-control" maxlength="160" required>
+            </div>
+            <div class="col-md-3">
+              <label for="municipio-organizacion" class="form-label">Municipio</label>
+              <input id="municipio-organizacion" name="municipio" class="form-control" maxlength="100">
+            </div>
+            <div class="col-md-3">
+              <label for="vereda-organizacion" class="form-label">Vereda</label>
+              <input id="vereda-organizacion" name="vereda" class="form-control" maxlength="100">
+            </div>
+            <div class="col-md-1 d-flex align-items-end">
+              <button class="btn btn-verde w-100" type="submit" aria-label="Crear organización">+</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="section-card p-4" data-cartilla-page data-cartilla-label="Organizaciones registradas">
+          <h2 class="h6 fw-bold text-success">Organizaciones registradas</h2>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+              <thead><tr><th>Nombre</th><th>Municipio</th><th>Vereda</th><th>Estado</th></tr></thead>
+              <tbody>
+                {% for organizacion in organizaciones %}
+                  <tr>
+                    <td class="fw-bold">{{ organizacion.nombre }}</td>
+                    <td>{{ organizacion.municipio or '—' }}</td>
+                    <td>{{ organizacion.vereda or '—' }}</td>
+                    <td><span class="badge {{ 'bg-success' if organizacion.activo else 'bg-secondary' }}">{{ 'Activa' if organizacion.activo else 'Inactiva' }}</span></td>
+                  </tr>
+                {% else %}
+                  <tr><td colspan="4" class="text-center text-muted py-4">No hay organizaciones disponibles.</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

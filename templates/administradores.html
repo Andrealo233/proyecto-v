@@ -1,0 +1,93 @@
+{% extends "principal.html" %}
+{% block title %}Gestión de Administradores{% endblock %}
+{% block content %}
+<div class="modulo-card">
+  <header class="mb-4">
+    <h1 class="h4 fw-bold text-success mb-1">Administradores y bitácora</h1>
+    <p class="text-muted mb-0">El Superadministrador es el único perfil que puede crear o suspender cuentas administrativas.</p>
+  </header>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ 'danger' if category == 'error' else category }}" role="alert">{{ message }}</div>
+    {% endfor %}
+  {% endwith %}
+
+  {% if migration_error %}
+    <div class="alert alert-warning" role="alert">
+      Para habilitar esta página, configura la conexión a la base de datos y aplica <code>migracion_roles_servicios_auditoria.sql</code>.
+    </div>
+  {% else %}
+    <section class="section-card mb-4" data-cartilla-page data-cartilla-label="Crear administrador">
+      <h2 class="h6 fw-bold text-success">Crear cuenta de Administrador</h2>
+      <form method="POST" action="{{ url_for('administrar_administradores') }}" class="row g-3">
+        <div class="col-md-4">
+          <label for="admin-nombre" class="form-label">Nombre completo</label>
+          <input id="admin-nombre" class="form-control" name="nombre" maxlength="100" required>
+        </div>
+        <div class="col-md-4">
+          <label for="admin-usuario" class="form-label">Usuario de acceso</label>
+          <input id="admin-usuario" class="form-control" name="usuario" maxlength="80" autocomplete="username" required>
+        </div>
+        <div class="col-md-4">
+          <label for="admin-clave" class="form-label">Contraseña inicial</label>
+          <input id="admin-clave" class="form-control" type="password" name="clave" minlength="8" autocomplete="new-password" required>
+        </div>
+        <div class="col-12">
+          <button type="submit" class="btn btn-verde">Crear Administrador</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="table-responsive mb-4" data-cartilla-page data-cartilla-label="Cuentas de administrador">
+      <h2 class="h6 fw-bold text-success">Cuentas administrativas</h2>
+      <table class="table table-hover align-middle">
+        <thead><tr><th>Nombre</th><th>Usuario</th><th>Estado</th><th>Creado por</th><th>Acción</th></tr></thead>
+        <tbody>
+          {% for administrador in administradores %}
+          <tr>
+            <td class="fw-bold">{{ administrador.nombre }}</td>
+            <td>{{ administrador.usuario }}</td>
+            <td>{{ 'Activo' if administrador.activo else 'Suspendido' }}</td>
+            <td>{{ administrador.creado_por }}</td>
+            <td>
+              <form method="POST" action="{{ url_for('cambiar_estado_administrador', administrador_id=administrador.id) }}">
+                <input type="hidden" name="activo" value="{{ 0 if administrador.activo else 1 }}">
+                <button class="btn btn-outline-success btn-sm" type="submit">
+                  {{ 'Suspender' if administrador.activo else 'Reactivar' }}
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="5" class="text-center text-muted py-4">Aún no se han creado cuentas de Administrador.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+
+    <section class="table-responsive" data-cartilla-page data-cartilla-label="Bitácora de actividad">
+      <h2 class="h6 fw-bold text-success">Bitácora reciente</h2>
+      <p class="small text-muted">Se conservan las acciones y páginas consultadas, sin guardar contraseñas ni datos enviados en formularios.</p>
+      <table class="table table-hover align-middle">
+        <thead><tr><th>Fecha</th><th>Usuario</th><th>Rol</th><th>Acción</th><th>Método</th><th>Ruta</th><th>Respuesta</th></tr></thead>
+        <tbody>
+          {% for evento in auditoria %}
+          <tr>
+            <td>{{ evento.creado_en }}</td>
+            <td>{{ evento.usuario }}</td>
+            <td>{{ evento.rol }}</td>
+            <td>{{ evento.accion }}</td>
+            <td>{{ evento.metodo }}</td>
+            <td>{{ evento.ruta }}</td>
+            <td>{{ evento.codigo_respuesta }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="text-center text-muted py-4">La bitácora aún no tiene actividad registrada.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% endif %}
+</div>
+{% endblock %}
